@@ -1,0 +1,592 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Create user with valid data",
+      "type": "positive",
+      "request": {
+        "body": {
+          "name": "Alice",
+          "email": "user@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "Alice",
+          "email": "user@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-002",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject request when required field 'name' is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "email": "no-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-003",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'name' as null",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": null,
+          "email": "null-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-004",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'name' as empty string (min-1 length)",
+      "type": "edge",
+      "request": {
+        "body": {
+          "name": "",
+          "email": "empty-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-005",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Accept 'name' at minimum length (1 character)",
+      "type": "edge",
+      "request": {
+        "body": {
+          "name": "a",
+          "email": "name-min@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "a",
+          "email": "name-min@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-006",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Accept 'name' at maximum length (100 characters)",
+      "type": "edge",
+      "request": {
+        "body": {
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "email": "name-max@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "email": "name-max@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-007",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'name' at max+1 length (101 characters)",
+      "type": "edge",
+      "request": {
+        "body": {
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "email": "name-101@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-008",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'name' as boolean",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": true,
+          "email": "bool-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-009",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'name' as integer",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": 42,
+          "email": "int-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-010",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'name' as array",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": [
+            "Array Name"
+          ],
+          "email": "array-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-011",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'name' as object",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": {
+            "first": "Object"
+          },
+          "email": "object-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-012",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Create user with 'name' containing unicode characters",
+      "type": "positive",
+      "request": {
+        "body": {
+          "name": "Алиса-üñîçødë",
+          "email": "unicode-name@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "Алиса-üñîçødë",
+          "email": "unicode-name@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-013",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject request when required field 'email' is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "No Email"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-014",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'email' as empty string",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "Empty Email",
+          "email": ""
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-015",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'email' with invalid format (no @)",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "Bad Email",
+          "email": "invalid-email"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-016",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'email' with malformed domain",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "Bad Domain",
+          "email": "a@.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-017",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Create user with 'email' containing subdomain",
+      "type": "positive",
+      "request": {
+        "body": {
+          "name": "Subdomain User",
+          "email": "user@mail.sub.example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "Subdomain User",
+          "email": "user@mail.sub.example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-018",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Create user with 'email' containing plus sign",
+      "type": "positive",
+      "request": {
+        "body": {
+          "name": "Plus User",
+          "email": "plus+user@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "Plus User",
+          "email": "plus+user@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-019",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Create user with 'email' containing unicode characters",
+      "type": "positive",
+      "request": {
+        "body": {
+          "name": "Unicode Email",
+          "email": "üñîçødë@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "Unicode Email",
+          "email": "üñîçødë@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-020",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'email' as boolean",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "Bool Email",
+          "email": true
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-021",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'email' as array",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "Array Email",
+          "email": [
+            "array@example.com"
+          ]
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-022",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject 'email' as object",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "Object Email",
+          "email": {
+            "address": "object@example.com"
+          }
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-023",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Create user with 'email' at maximum typical length (254 characters)",
+      "type": "edge",
+      "request": {
+        "body": {
+          "name": "Max Email",
+          "email": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "Max Email",
+          "email": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-024",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Accept 'email' at 257 characters (no max length in requirements)",
+      "type": "edge",
+      "request": {
+        "body": {
+          "name": "Long Email",
+          "email": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 201,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "name": "Long Email",
+          "email": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee@example.com"
+        }
+      }
+    },
+    {
+      "id": "TC-025",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject duplicate 'email'",
+      "type": "negative",
+      "request": {
+        "body": {
+          "name": "Duplicate",
+          "email": "user@example.com"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 409,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "email already exists"
+          }
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Entity with same 'email' already exists",
+          "request": {
+            "action": "Create/setup entity with email=user@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-026",
+      "endpoint": "/users",
+      "method": "POST",
+      "title": "Reject request with empty body",
+      "type": "negative",
+      "request": {
+        "body": {}
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      }
+    }
+  ]
+}

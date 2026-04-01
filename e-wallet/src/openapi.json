@@ -1,0 +1,638 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Wallet Service API",
+    "version": "1.0.0",
+    "description": "HTTP JSON API for users, deposits, transfers, and transaction history."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Wallets"
+    }
+  ],
+  "paths": {
+    "/users": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Create user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidData"
+          },
+          "409": {
+            "$ref": "#/components/responses/EmailExists"
+          }
+        }
+      }
+    },
+    "/wallets/deposit": {
+      "post": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Top up user balance",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deposit successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidData"
+          },
+          "404": {
+            "$ref": "#/components/responses/UserNotFound"
+          }
+        }
+      }
+    },
+    "/wallets/transfer": {
+      "post": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Transfer money between users",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transfer successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidData"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientFunds"
+          },
+          "403": {
+            "$ref": "#/components/responses/DailyCountLimit"
+          },
+          "404": {
+            "$ref": "#/components/responses/UserNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/DailyAmountLimit"
+          }
+        }
+      }
+    },
+    "/wallets/{userId}/transactions": {
+      "get": {
+        "tags": [
+          "Wallets"
+        ],
+        "summary": "Get user transaction history",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidPagination"
+          },
+          "404": {
+            "$ref": "#/components/responses/UserNotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Currency": {
+        "type": "string",
+        "enum": [
+          "EUR"
+        ]
+      },
+      "ErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "userId",
+          "name",
+          "email"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "u-1001"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Alice"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "alice@example.com"
+          }
+        }
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "email"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "DepositRequest": {
+        "type": "object",
+        "required": [
+          "userId",
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "u-1001"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "multipleOf": 0.01,
+            "example": 100.5
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          }
+        }
+      },
+      "DepositResponse": {
+        "type": "object",
+        "required": [
+          "userId",
+          "newBalance",
+          "currency"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "newBalance": {
+            "type": "number"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          }
+        }
+      },
+      "TransferRequest": {
+        "type": "object",
+        "required": [
+          "senderId",
+          "receiverId",
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "senderId": {
+            "type": "string",
+            "example": "u-1001"
+          },
+          "receiverId": {
+            "type": "string",
+            "example": "u-1002"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "multipleOf": 0.01,
+            "example": 30
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Dinner"
+          }
+        }
+      },
+      "TransferResponse": {
+        "type": "object",
+        "required": [
+          "operationId",
+          "status",
+          "senderId",
+          "receiverId",
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "example": "tr-9001"
+          },
+          "status": {
+            "type": "string",
+            "example": "SUCCESS"
+          },
+          "senderId": {
+            "type": "string"
+          },
+          "receiverId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          }
+        }
+      },
+      "TransactionItem": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "example": "TRANSFER_OUT"
+          },
+          "senderId": {
+            "type": "string"
+          },
+          "receiverId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "status": {
+            "type": "string",
+            "example": "SUCCESS"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TransactionsResponse": {
+        "type": "object",
+        "required": [
+          "userId",
+          "items",
+          "paging"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionItem"
+            }
+          },
+          "paging": {
+            "type": "object",
+            "required": [
+              "limit",
+              "offset",
+              "total"
+            ],
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "ErrorCode": {
+        "description": "Machine-readable error code",
+        "schema": {
+          "type": "string"
+        },
+        "example": "INVALID_DATA"
+      }
+    },
+    "responses": {
+      "InvalidData": {
+        "description": "Invalid request data",
+        "headers": {
+          "X-Error-Code": {
+            "$ref": "#/components/headers/ErrorCode"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorBody"
+            },
+            "examples": {
+              "invalidPayload": {
+                "summary": "Invalid payload",
+                "value": {
+                  "error": {
+                    "message": "Invalid payload"
+                  }
+                }
+              },
+              "unsupportedCurrency": {
+                "summary": "Unsupported currency",
+                "value": {
+                  "error": {
+                    "message": "unsupported currency"
+                  }
+                }
+              },
+              "selfTransfer": {
+                "summary": "Self transfer is blocked",
+                "value": {
+                  "error": {
+                    "message": "self-transfers are not allowed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "EmailExists": {
+        "description": "Email already exists",
+        "headers": {
+          "X-Error-Code": {
+            "$ref": "#/components/headers/ErrorCode"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorBody"
+            },
+            "example": {
+              "error": {
+                "message": "email already exists"
+              }
+            }
+          }
+        }
+      },
+      "UserNotFound": {
+        "description": "User not found",
+        "headers": {
+          "X-Error-Code": {
+            "$ref": "#/components/headers/ErrorCode"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorBody"
+            },
+            "examples": {
+              "singleUserNotFound": {
+                "summary": "Single user lookup",
+                "value": {
+                  "error": {
+                    "message": "user not found"
+                  }
+                }
+              },
+              "senderOrReceiverNotFound": {
+                "summary": "Transfer participants lookup",
+                "value": {
+                  "error": {
+                    "message": "sender or receiver not found"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "InsufficientFunds": {
+        "description": "Sender does not have enough funds",
+        "headers": {
+          "X-Error-Code": {
+            "$ref": "#/components/headers/ErrorCode"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorBody"
+            },
+            "example": {
+              "error": {
+                "message": "insufficient funds"
+              }
+            }
+          }
+        }
+      },
+      "DailyCountLimit": {
+        "description": "Daily transfer count limit exceeded",
+        "headers": {
+          "X-Error-Code": {
+            "$ref": "#/components/headers/ErrorCode"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorBody"
+            },
+            "example": {
+              "error": {
+                "message": "daily transfer count limit exceeded"
+              }
+            }
+          }
+        }
+      },
+      "DailyAmountLimit": {
+        "description": "Daily transfer amount limit exceeded",
+        "headers": {
+          "X-Error-Code": {
+            "$ref": "#/components/headers/ErrorCode"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorBody"
+            },
+            "example": {
+              "error": {
+                "message": "daily transfer amount limit exceeded"
+              }
+            }
+          }
+        }
+      },
+      "InvalidPagination": {
+        "description": "Invalid pagination parameters",
+        "headers": {
+          "X-Error-Code": {
+            "$ref": "#/components/headers/ErrorCode"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorBody"
+            },
+            "example": {
+              "error": {
+                "message": "invalid limit/offset parameters"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

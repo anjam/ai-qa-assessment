@@ -1,0 +1,89 @@
+Metadata-Version: 2.4
+Name: qa-agent
+Version: 0.1.0
+Summary: QA AI Agent with LangGraph + MCP integrations
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.115.0
+Requires-Dist: uvicorn[standard]>=0.30.0
+Requires-Dist: langgraph>=0.2.0
+Requires-Dist: langchain-core>=0.3.0
+Requires-Dist: langchain-openai>=0.2.0
+Requires-Dist: pydantic>=2.7.0
+Requires-Dist: pydantic-settings>=2.2.1
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23.0; extra == "dev"
+
+# QA AI Agent (LangGraph + MCP)
+
+MVP-агент для QA-анализа задачи на основе:
+- Jira issue + comments (через MCP)
+- GitLab MR + diff (через MCP)
+
+## Быстрый старт
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+uvicorn app.api.main:app --reload
+```
+
+Скопируйте `.env.example` в `.env` и заполните:
+- либо `MCP_JIRA_COMMAND` и `MCP_GITLAB_COMMAND` (stdio),
+- либо `MCP_JIRA_URL` и `MCP_GITLAB_URL` (HTTP MCP endpoint).
+
+Если нужно локально без MCP серверов, включите заглушку:
+
+```bash
+MCP_MODE=stub
+```
+
+Для реальной LLM укажи в `.env`:
+- `OPENAI_API_KEY`
+- (опционально) `LLM_MODEL` (по умолчанию `gpt-4o-mini`)
+
+## API
+
+`POST /qa/run`
+
+Пример тела запроса:
+
+```json
+{
+  "question": "Проверь риски регрессии",
+  "jira_key": "QA-123",
+  "gitlab_project_id": "team/project",
+  "gitlab_mr_iid": 42
+}
+```
+
+## Архитектура
+
+Граф: `input -> fetch_jira -> fetch_gitlab -> build_context -> compose -> finalize`
+
+- `fetch_jira`: тянет поля задачи и комментарии
+- `fetch_gitlab`: тянет метаданные MR и diff
+- `build_context`: склеивает единый контекст
+- `compose`: формирует draft answer
+- `finalize`: возвращает итог + источники
+
+## Реальный MCP transport
+
+Поддерживается JSON-RPC через:
+- stdio
+- HTTP MCP endpoint
+
+Используемые методы:
+- `initialize`
+- `notifications/initialized`
+- `tools/call`
+
+Важно: названия tools у Jira/GitLab MCP серверов могут отличаться.  
+Переопределите их через env-переменные `MCP_*_TOOL_*`.
+
+## LLM
+
+В `compose`-ноде используется LLM через `langchain-openai`.
+Если ключ или dependency не настроены, агент не падает и возвращает fallback с флагом `llm_disabled:*`.

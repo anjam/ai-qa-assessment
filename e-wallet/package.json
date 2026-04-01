@@ -1,0 +1,10 @@
+{
+  "name": "wallet-service",
+  "version": "1.0.0",
+  "description": "Simple Node.js wallet API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "license": "MIT"
+}

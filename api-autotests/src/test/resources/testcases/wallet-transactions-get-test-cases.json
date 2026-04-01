@@ -1,0 +1,268 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Get transactions with default pagination",
+      "type": "positive",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {}
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "items": "$NOT_NULL$",
+          "paging": "$NOT_NULL$"
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-002",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Get transactions with explicit limit and offset",
+      "type": "positive",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": 10,
+          "offset": 0
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "items": "$NOT_NULL$",
+          "paging": "$NOT_NULL$"
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-003",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Get transactions with max limit 100",
+      "type": "edge",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": 100,
+          "offset": 0
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "items": "$NOT_NULL$",
+          "paging": "$NOT_NULL$"
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-004",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Reject limit exceeding max (101)",
+      "type": "negative",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": 101,
+          "offset": 0
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "invalid limit/offset parameters"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-005",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Reject limit of 0",
+      "type": "negative",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": 0,
+          "offset": 0
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "invalid limit/offset parameters"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-006",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Reject negative limit",
+      "type": "negative",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": -1,
+          "offset": 0
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "invalid limit/offset parameters"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-007",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Reject negative offset",
+      "type": "negative",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": 20,
+          "offset": -1
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "invalid limit/offset parameters"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-008",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Reject transactions for non-existent user",
+      "type": "negative",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-nonexistent-999999"
+        },
+        "queryParams": {}
+      },
+      "expectedResponse": {
+        "statusCode": 404,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "user not found"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-009",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Get transactions with offset beyond total",
+      "type": "edge",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": 20,
+          "offset": 99999
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "items": "$NOT_NULL$",
+          "paging": "$NOT_NULL$"
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-010",
+      "endpoint": "/wallets/{userId}/transactions",
+      "method": "GET",
+      "title": "Get transactions with minimum limit 1",
+      "type": "edge",
+      "request": {
+        "body": null,
+        "pathParams": {
+          "userId": "u-1001"
+        },
+        "queryParams": {
+          "limit": 1,
+          "offset": 0
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "items": "$NOT_NULL$",
+          "paging": "$NOT_NULL$"
+        }
+      },
+      "preconditions": []
+    }
+  ]
+}

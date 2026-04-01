@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "Bash(python3:*)",
+      "Bash(python3 -c*:*)",
+      "Bash(./gradlew:*)",
+      "Bash(find:*)",
+      "Bash(cd:*)",
+      "Bash(git:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "WebFetch(domain:localhost)",
+      "WebFetch(domain:127.0.0.1)",
+      "Write",
+      "Edit",
+      "Skill(update-config)",
+      "Bash(mkdir -p src/test/kotlin/com/unlimit/api/client)",
+      "Bash(rm -rf src/main/kotlin)",
+      "Bash(python3 -c \":*)",
+      "Bash(grep -v \"^--$\")"
+    ]
+  }
+}

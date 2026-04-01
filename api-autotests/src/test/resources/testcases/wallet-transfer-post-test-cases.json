@@ -1,0 +1,808 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Successful transfer between two users",
+      "type": "positive",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": null,
+          "amount": 30.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "operationId": "$NOT_NULL$",
+          "status": "SUCCESS",
+          "senderId": "$NOT_NULL$",
+          "receiverId": "$NOT_NULL$",
+          "amount": 30.00,
+          "currency": "EUR"
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc001@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc001@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-003",
+          "title": "Deposit 1000.00 EUR to sender",
+          "request": {
+            "action": "Deposit 1000.00 EUR to sender"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-002",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Successful transfer with comment",
+      "type": "positive",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": null,
+          "amount": 50.00,
+          "currency": "EUR",
+          "comment": "Test transfer"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "operationId": "$NOT_NULL$",
+          "status": "SUCCESS",
+          "senderId": "$NOT_NULL$",
+          "receiverId": "$NOT_NULL$",
+          "amount": 50.00,
+          "currency": "EUR"
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc002@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc002@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-003",
+          "title": "Deposit 1000.00 EUR to sender",
+          "request": {
+            "action": "Deposit 1000.00 EUR to sender"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-003",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject self-transfer",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-self-transfer",
+          "receiverId": "u-self-transfer",
+          "amount": 10.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "self-transfers are not allowed"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-004",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer when senderId is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "receiverId": "u-1002",
+          "amount": 30.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-005",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer when receiverId is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-1001",
+          "amount": 30.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-006",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer when amount is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-1001",
+          "receiverId": "u-1002",
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-007",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer when currency is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-1001",
+          "receiverId": "u-1002",
+          "amount": 30.00
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-008",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with zero amount",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-1001",
+          "receiverId": "u-1002",
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-009",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with negative amount",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-1001",
+          "receiverId": "u-1002",
+          "amount": -50.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-010",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with unsupported currency USD",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-1001",
+          "receiverId": "u-1002",
+          "amount": 30.00,
+          "currency": "USD"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "unsupported currency"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-011",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with non-existent sender",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": "u-nonexistent-sender",
+          "receiverId": null,
+          "amount": 30.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 404,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "sender or receiver not found"
+          }
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc011@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-012",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with non-existent receiver",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": "u-nonexistent-receiver",
+          "amount": 30.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 404,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "sender or receiver not found"
+          }
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc012@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-013",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with insufficient funds",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": null,
+          "amount": 100.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 402,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "insufficient funds"
+          }
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc013@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc013@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-003",
+          "title": "Deposit 1.00 EUR to sender",
+          "request": {
+            "action": "Deposit 1.00 EUR to sender"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-014",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer that exceeds balance by 0.01",
+      "type": "edge",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": null,
+          "amount": 50.01,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 402,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "insufficient funds"
+          }
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc014@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc014@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-003",
+          "title": "Deposit 50.00 EUR to sender",
+          "request": {
+            "action": "Deposit 50.00 EUR to sender"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-015",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Transfer entire balance successfully",
+      "type": "edge",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": null,
+          "amount": 50.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "operationId": "$NOT_NULL$",
+          "status": "SUCCESS",
+          "senderId": "$NOT_NULL$",
+          "receiverId": "$NOT_NULL$",
+          "amount": 50.00,
+          "currency": "EUR"
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc015@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc015@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-003",
+          "title": "Deposit 50.00 EUR to sender",
+          "request": {
+            "action": "Deposit 50.00 EUR to sender"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-016",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with amount having 3 decimal places",
+      "type": "edge",
+      "request": {
+        "body": {
+          "senderId": "u-1001",
+          "receiverId": "u-1002",
+          "amount": 10.555,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-017",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer with empty body",
+      "type": "negative",
+      "request": {
+        "body": {}
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-018",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject 6th transfer exceeding daily count limit",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": null,
+          "amount": 10.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 403,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "daily transfer count limit exceeded"
+          }
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc018@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc018@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-003",
+          "title": "Deposit 10000.00 EUR to sender",
+          "request": {
+            "action": "Deposit 10000.00 EUR to sender"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        },
+        {
+          "id": "PC-004",
+          "title": "Transfer #1 of 5",
+          "request": {
+            "action": "Transfer 10.00 EUR from sender to receiver"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        },
+        {
+          "id": "PC-005",
+          "title": "Transfer #2 of 5",
+          "request": {
+            "action": "Transfer 10.00 EUR from sender to receiver"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        },
+        {
+          "id": "PC-006",
+          "title": "Transfer #3 of 5",
+          "request": {
+            "action": "Transfer 10.00 EUR from sender to receiver"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        },
+        {
+          "id": "PC-007",
+          "title": "Transfer #4 of 5",
+          "request": {
+            "action": "Transfer 10.00 EUR from sender to receiver"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        },
+        {
+          "id": "PC-008",
+          "title": "Transfer #5 of 5",
+          "request": {
+            "action": "Transfer 10.00 EUR from sender to receiver"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-019",
+      "endpoint": "/wallets/transfer",
+      "method": "POST",
+      "title": "Reject transfer exceeding daily 5000 EUR amount limit",
+      "type": "negative",
+      "request": {
+        "body": {
+          "senderId": null,
+          "receiverId": null,
+          "amount": 1000.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 429,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "daily transfer amount limit exceeded"
+          }
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create sender entity",
+          "request": {
+            "action": "Create/setup entity with email=sender-tc019@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Create receiver entity",
+          "request": {
+            "action": "Create/setup entity with email=receiver-tc019@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-003",
+          "title": "Deposit 10000.00 EUR to sender",
+          "request": {
+            "action": "Deposit 10000.00 EUR to sender"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        },
+        {
+          "id": "PC-004",
+          "title": "Transfer 4500.00 EUR from sender to receiver",
+          "request": {
+            "action": "Transfer 4500.00 EUR from sender to receiver"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Successful deposit to user wallet",
+      "type": "positive",
+      "request": {
+        "body": {
+          "userId": null,
+          "amount": 100.50,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "newBalance": "$NOT_NULL$",
+          "currency": "EUR"
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create entity for deposit",
+          "request": {
+            "action": "Create/setup entity with email=deposit-tc001@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-002",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit when userId is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "amount": 100.50,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-003",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit when amount is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "userId": "u-1001",
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-004",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit when currency is missing",
+      "type": "negative",
+      "request": {
+        "body": {
+          "userId": "u-1001",
+          "amount": 100.50
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-005",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit with zero amount",
+      "type": "negative",
+      "request": {
+        "body": {
+          "userId": "u-1001",
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-006",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit with negative amount",
+      "type": "negative",
+      "request": {
+        "body": {
+          "userId": "u-1001",
+          "amount": -50.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-007",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit with unsupported currency USD",
+      "type": "negative",
+      "request": {
+        "body": {
+          "userId": "u-1001",
+          "amount": 100.50,
+          "currency": "USD"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "unsupported currency"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-008",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit for non-existent user",
+      "type": "negative",
+      "request": {
+        "body": {
+          "userId": "u-nonexistent-999999",
+          "amount": 100.50,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 404,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "user not found"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-009",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit with amount having 3 decimal places",
+      "type": "edge",
+      "request": {
+        "body": {
+          "userId": "u-1001",
+          "amount": 100.555,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-010",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Accept minimum deposit amount 0.01",
+      "type": "edge",
+      "request": {
+        "body": {
+          "userId": null,
+          "amount": 0.01,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "newBalance": "$NOT_NULL$",
+          "currency": "EUR"
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create entity for min deposit",
+          "request": {
+            "action": "Create/setup entity with email=deposit-tc010@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-011",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Reject deposit with empty body",
+      "type": "negative",
+      "request": {
+        "body": {}
+      },
+      "expectedResponse": {
+        "statusCode": 400,
+        "status": "ERROR",
+        "body": {
+          "error": {
+            "message": "$NOT_NULL$"
+          }
+        }
+      },
+      "preconditions": []
+    },
+    {
+      "id": "TC-012",
+      "endpoint": "/wallets/deposit",
+      "method": "POST",
+      "title": "Balance accumulates after multiple deposits",
+      "type": "positive",
+      "request": {
+        "body": {
+          "userId": null,
+          "amount": 50.00,
+          "currency": "EUR"
+        }
+      },
+      "expectedResponse": {
+        "statusCode": 200,
+        "status": "SUCCESS",
+        "body": {
+          "userId": "$NOT_NULL$",
+          "newBalance": "$NOT_NULL$",
+          "currency": "EUR"
+        }
+      },
+      "preconditions": [
+        {
+          "id": "PC-001",
+          "title": "Create entity for accumulation test",
+          "request": {
+            "action": "Create/setup entity with email=deposit-tc012@example.com"
+          },
+          "expectedResponse": {
+            "statusCode": 201,
+            "status": "CREATED"
+          }
+        },
+        {
+          "id": "PC-002",
+          "title": "Deposit 100.00 EUR to created user",
+          "request": {
+            "action": "Deposit 100.00 EUR to created user"
+          },
+          "expectedResponse": {
+            "statusCode": 200,
+            "status": "SUCCESS"
+          }
+        }
+      ]
+    }
+  ]
+}
